@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mapa Electoral - Chacao 2024</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        /* ... (estilos iguales) ... */
+    </style>
+</head>
+<body>
+    <!-- ... HTML ... -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Todo el código JavaScript envuelto en DOMContentLoaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Aquí va todo el código
+        });
+    </script>
+</body>
+</html>
+Alumnos: Anggela Honore 30041810
+Manuel Gonzalez 30016949 
+Lucia Diglio 28322000
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mapa Electoral - Municipio Chacao 2024</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        /* ===== RESET Y ESTILOS ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        body {
+            background: #f0f2f5;
+            padding: 20px;
+            color: #1a1a2e;
+        }
+        .dashboard {
+            max-width: 1500px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 20px;
+        }
+        .map-wrapper {
+            background: #fff;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.1);
+            border: 1px solid #e0e4ea;
+        }
+        .map-header {
+            padding: 18px 24px;
+            background: #f8f9fc;
+            border-bottom: 1px solid #e0e4ea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .map-header h1 {
+            font-size: 22px;
+            font-weight: 700;
+        }
+        .map-header h1 small {
+            font-size: 14px;
+            font-weight: 400;
+            color: #6b7a8f;
+        }
+        .leyenda-horizontal {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            color: #2d3748;
+        }
+        .leyenda-horizontal .grad-bar {
+            width: 180px;
+            height: 12px;
+            border-radius: 8px;
+            background: linear-gradient(to right, #c0392b, #f5b7b1, #fff, #aed6f1, #1a5276);
+            border: 1px solid #d0d5dd;
+        }
+        .leyenda-horizontal .label {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            font-weight: 500;
+        }
+        .leyenda-horizontal .label .dot-azul {
+            width: 14px; height: 14px; background: #1a5276; border-radius: 4px;
+        }
+        .leyenda-horizontal .label .dot-rojo {
+            width: 14px; height: 14px; background: #c0392b; border-radius: 4px;
+        }
+        #map {
+            height: 620px;
+            width: 100%;
+            background: #e8ecf1;
+        }
+        /* Sidebar */
+        .sidebar {
+            background: #fff;
+            border-radius: 18px;
+            padding: 24px 20px;
+            border: 1px solid #e0e4ea;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .sidebar h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            opacity: 0.7;
+        }
+        .sidebar .miranda-svg {
+            width: 100%;
+            max-width: 240px;
+            aspect-ratio: 1/1.1;
+        }
+        .sidebar .miranda-svg svg {
+            width: 100%;
+            height: 100%;
+        }
+        .sidebar .chacao-destacado {
+            fill: #f1c40f;
+            stroke: #1a1a2e;
+            stroke-width: 2.5;
+            animation: pulse-gold 2s infinite;
+        }
+        @keyframes pulse-gold {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+        .sidebar .info-miranda {
+            margin-top: 16px;
+            font-size: 13px;
+            color: #4a5a6e;
+            text-align: center;
+            line-height: 1.6;
+            border-top: 1px solid #e8ecf1;
+            padding-top: 16px;
+            width: 100%;
+        }
+        .sidebar .info-miranda strong { color: #1a1a2e; }
+        /* Tabla */
+        .table-container {
+            grid-column: 1 / -1;
+            background: #fff;
+            border-radius: 18px;
+            padding: 20px 24px;
+            border: 1px solid #e0e4ea;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+            margin-top: 10px;
+        }
+        .table-container .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .table-container .table-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .table-container .table-header .stats-total {
+            background: #f0f2f5;
+            padding: 6px 20px;
+            border-radius: 30px;
+            font-size: 14px;
+            color: #2d3748;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        thead th {
+            background: #f8f9fc;
+            color: #4a5a6e;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            padding: 12px 12px;
+            text-align: left;
+            border-bottom: 2px solid #e0e4ea;
+        }
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eef1f5;
+            color: #1a1a2e;
+            vertical-align: middle;
+        }
+        tr:hover td { background: #f8f9fc; }
+        .td-ganador-azul { color: #1a5276; font-weight: 700; }
+        .badge-tendencia {
+            display: inline-block;
+            padding: 3px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-azul { background: #d4e6f1; color: #1a5276; }
+        .donut-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .donut-container canvas {
+            border-radius: 50%;
+            background: #f0f2f5;
+        }
+        .donut-labels { font-size: 11px; line-height: 1.5; }
+        .donut-labels .azul { color: #1a5276; }
+        .donut-labels .rojo { color: #c0392b; }
+        /* Tooltip Leaflet personalizado */
+        .tooltip-leaflet {
+            background: rgba(255,255,255,0.95) !important;
+            border: 1px solid #d0d5dd !important;
+            border-radius: 12px !important;
+            padding: 14px 18px !important;
+            color: #1a1a2e !important;
+            font-size: 13px !important;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15) !important;
+        }
+        .tooltip-leaflet .nombre-zona {
+            font-weight: 700;
+            font-size: 15px;
+            border-bottom: 1px solid #e0e4ea;
+            padding-bottom: 6px;
+            margin-bottom: 6px;
+        }
+        .tooltip-leaflet .cand-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        .tooltip-leaflet .cand-row .azul { color: #1a5276; font-weight: 600; }
+        .tooltip-leaflet .cand-row .rojo { color: #c0392b; font-weight: 600; }
+        .tooltip-leaflet .ganador-row {
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px solid #e0e4ea;
+        }
+        @media (max-width: 900px) {
+            .dashboard { grid-template-columns: 1fr; }
+            #map { height: 450px; }
+            .sidebar { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 20px; }
+            .sidebar .miranda-svg { max-width: 140px; }
+        }
+        @media (max-width: 600px) {
+            .map-header h1 { font-size: 17px; }
+            .leyenda-horizontal .grad-bar { width: 100px; }
+            table { font-size: 11px; }
+            td, th { padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <!-- MAPA -->
+    <div class="map-wrapper">
+        <div class="map-header">
+            <h1>🗳️ Chacao · Resultados 2024 <small>Edo. Miranda · Presidenciales</small></h1>
+            <div class="leyenda-horizontal">
+                <span class="label"><span class="dot-rojo"></span> Maduro</span>
+                <div class="grad-bar"></div>
+                <span class="label"><span class="dot-azul"></span> González</span>
+                <span style="font-size:12px; color:#6b7a8f;">(Intensidad = margen)</span>
+            </div>
+        </div>
+        <div id="map"></div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h3>📍 Estado Miranda</h3>
+        <div class="miranda-svg">
+            <svg viewBox="0 0 200 230" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="100,15 145,35 175,75 185,130 160,185 120,220 75,230 35,200 15,145 25,85 60,45" fill="#e8ecf1" stroke="#b0b8c4" stroke-width="1.5" />
+                <polygon points="88,108 110,102 122,120 108,138 84,128" class="chacao-destacado" />
+                <text x="72" y="98" font-size="10" font-weight="bold" fill="#1a1a2e">Chacao</text>
+                <circle cx="100" cy="120" r="4" fill="#f1c40f" stroke="#1a1a2e" stroke-width="1.5" />
+                <text x="18" y="175" font-size="7" fill="#6b7a8f">Guatire</text>
+                <text x="135" y="65" font-size="7" fill="#6b7a8f">Los Teques</text>
+                <text x="150" y="145" font-size="7" fill="#6b7a8f">Barlovento</text>
+                <text x="30" y="45" font-size="7" fill="#6b7a8f">Valles del Tuy</text>
+            </svg>
+        </div>
+        <div class="info-miranda">
+            <strong>Chacao</strong> · Municipio del Área Metropolitana<br />
+            <span style="font-size:12px; color:#6b7a8f;">Ubicado en el centro-norte del estado</span>
+        </div>
+    </div>
+
+    <!-- TABLA -->
+    <div class="table-container">
+        <div class="table-header">
+            <h2>📊 Resultados por Centro de Votación</h2>
+            <span class="stats-total" id="resumenStats">Cargando...</span>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Centro</th>
+                        <th>Votos Válidos</th>
+                        <th>Edmundo G.</th>
+                        <th>Nicolás M.</th>
+                        <th>Ganador</th>
+                        <th>Margen</th>
+                        <th>Distribución</th>
+                        <th>Tendencia</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- CARGAR LEAFLET JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    // ================================================================
+    // TODA LA LÓGICA EN DOMContentLoaded PARA ASEGURAR QUE EL DOM ESTÉ LISTO
+    // ================================================================
+    document.addEventListener('DOMContentLoaded', function() {
+
+        // Verificar que Leaflet se cargó
+        if (typeof L === 'undefined') {
+            document.getElementById('map').innerHTML = '<p style="padding:20px;color:red;">Error: Leaflet no se cargó. Verifica tu conexión a internet.</p>';
+            return;
+        }
+
+        // ================================================================
+        // DATOS REALES (agrupados)
+        // ================================================================
+        const datosReales = {
+            1: { nombre: "PQ. CHACAO 1", mesas: 2, edmundo: 412, maduro: 52, validos: 474 },
+            2: { nombre: "PQ. CHACAO 2", mesas: 5, edmundo: 1672, maduro: 302, validos: 2020 },
+            3: { nombre: "PQ. CHACAO 3", mesas: 2, edmundo: 579, maduro: 156, validos: 762 },
+            4: { nombre: "PQ. CHACAO 4", mesas: 5, edmundo: 1512, maduro: 144, validos: 1688 },
+            5: { nombre: "PQ. CHACAO 5", mesas: 5, edmundo: 1347, maduro: 401, validos: 1796 },
+            7: { nombre: "PQ. CHACAO 7", mesas: 3, edmundo: 1162, maduro: 158, validos: 1342 },
+            8: { nombre: "PQ. CHACAO 8", mesas: 6, edmundo: 1806, maduro: 367, validos: 2224 },
+            9: { nombre: "PQ. CHACAO 9", mesas: 3, edmundo: 1100, maduro: 108, validos: 1231 },
+            10: { nombre: "PQ. CHACAO 10", mesas: 8, edmundo: 3011, maduro: 551, validos: 3635 },
+            13: { nombre: "PQ. CHACAO 13", mesas: 37, edmundo: 12147, maduro: 1558, validos: 14071 },
+            28: { nombre: "PQ. CHACAO 28", mesas: 1, edmundo: 541, maduro: 93, validos: 649 }
+        };
+
+        const centrosArray = Object.keys(datosReales).map(id => {
+            const c = datosReales[id];
+            const pctE = (c.edmundo / c.validos) * 100;
+            const pctM = (c.maduro / c.validos) * 100;
+            const ganador = c.edmundo > c.maduro ? 'Edmundo González' : 'Nicolás Maduro';
+            const margen = Math.abs(c.edmundo - c.maduro);
+            const margenPct = Math.abs(pctE - pctM);
+            const tendencia = (c.edmundo - c.maduro) / c.validos;
+            return {
+                id: parseInt(id),
+                nombre: c.nombre,
+                mesas: c.mesas,
+                edmundo: c.edmundo,
+                maduro: c.maduro,
+                validos: c.validos,
+                pctE, pctM, ganador, margen, margenPct, tendencia
+            };
+        });
+        centrosArray.sort((a, b) => a.id - b.id);
+
+        // ================================================================
+        // GENERAR POLÍGONOS (sin overlap)
+        // ================================================================
+        function generarPoligonoCentro(index, total) {
+            const cols = 4;
+            const row = Math.floor(index / cols);
+            const col = index % cols;
+            const latBase = 10.496 + (row - 1.5) * 0.007;
+            const lngBase = -66.848 + (col - 1.5) * 0.009;
+            const sizeLat = 0.005;
+            const sizeLng = 0.006;
+            return [
+                [latBase - sizeLat, lngBase - sizeLng],
+                [latBase - sizeLat, lngBase + sizeLng],
+                [latBase + sizeLat, lngBase + sizeLng],
+                [latBase + sizeLat, lngBase - sizeLng]
+            ];
+        }
+
+        // ================================================================
+        // COLOR (intensidad de azul)
+        // ================================================================
+        function getColor(tendencia) {
+            const t = Math.min(1, Math.max(0, tendencia));
+            const intensity = 0.3 + t * 0.7;
+            const r = Math.round(30 - intensity * 20);
+            const g = Math.round(100 - intensity * 60);
+            const b = Math.round(220 - intensity * 60);
+            return `rgb(${Math.max(10, r)}, ${Math.max(40, g)}, ${Math.max(160, b)})`;
+        }
+
+        // ================================================================
+        // INICIALIZAR MAPA
+        // ================================================================
+        const map = L.map('map', {
+            center: [10.496, -66.848],
+            zoom: 15,
+            zoomControl: true,
+            dragging: true,
+            scrollWheelZoom: true
+        });
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+            maxZoom: 19,
+            minZoom: 12
+        }).addTo(map);
+
+        // Contorno de Chacao (simulado)
+        L.rectangle([
+            [10.512, -66.865],
+            [10.480, -66.830]
+        ], {
+            color: '#f1c40f',
+            weight: 2.5,
+            opacity: 0.7,
+            fill: false,
+            dashArray: '6 8',
+            interactive: false
+        }).addTo(map);
+
+        // Etiqueta
+        L.marker([10.496, -66.848], {
+            icon: L.divIcon({
+                className: 'chacao-label',
+                html: '<div style="color:#1a1a2e; font-weight:800; font-size:18px; text-shadow: 0 0 20px rgba(255,255,255,0.9);">CHACAO</div>',
+                iconSize: [80, 20],
+                iconAnchor: [40, 10]
+            }),
+            interactive: false
+        }).addTo(map);
+
+        // ================================================================
+        // DIBUJAR POLÍGONOS
+        // ================================================================
+        const polygonGroup = L.layerGroup().addTo(map);
+
+        centrosArray.forEach((centro, index) => {
+            const coords = generarPoligonoCentro(index, centrosArray.length);
+            const color = getColor(centro.tendencia);
+
+            const polygon = L.polygon(coords, {
+                color: '#ffffff',
+                weight: 2,
+                opacity: 0.9,
+                fillColor: color,
+                fillOpacity: 0.85,
+                smoothFactor: 1
+            }).addTo(polygonGroup);
+
+            polygon.bindTooltip(`
+                <div class="tooltip-leaflet">
+                    <div class="nombre-zona">${centro.nombre}</div>
+                    <div>Votos válidos: <strong>${centro.validos}</strong> (${centro.mesas} mesas)</div>
+                    <div class="cand-row"><span class="azul">🔵 Edmundo G.</span> <span>${centro.edmundo} (${centro.pctE.toFixed(1)}%)</span></div>
+                    <div class="cand-row"><span class="rojo">🔴 Nicolás M.</span> <span>${centro.maduro} (${centro.pctM.toFixed(1)}%)</span></div>
+                    <div class="ganador-row">🏆 <strong style="color:#1a5276">${centro.ganador}</strong> · Margen: ${centro.margen} votos (${centro.margenPct.toFixed(1)}%)</div>
+                </div>
+            `, {
+                className: 'custom-tooltip',
+                sticky: true,
+                offset: [0, -10],
+                direction: 'top'
+            });
+
+            polygon.on('mouseover', function() {
+                this.setStyle({ weight: 3.5, opacity: 1, color: '#f1c40f' });
+            });
+            polygon.on('mouseout', function() {
+                this.setStyle({ weight: 2, opacity: 0.9, color: '#ffffff' });
+            });
+        });
+
+        // ================================================================
+        // TABLA Y GRÁFICAS
+        // ================================================================
+        const tableBody = document.getElementById('tableBody');
+        const resumenStats = document.getElementById('resumenStats');
+
+        let totalEdmundo = 0, totalMaduro = 0, totalValidos = 0;
+        centrosArray.forEach(c => {
+            totalEdmundo += c.edmundo;
+            totalMaduro += c.maduro;
+            totalValidos += c.validos;
+        });
+        const pctETotal = (totalEdmundo / totalValidos) * 100;
+        const pctMTotal = (totalMaduro / totalValidos) * 100;
+
+        resumenStats.innerHTML = `
+            <strong>${totalValidos.toLocaleString()}</strong> votos · 
+            <strong style="color:#1a5276">Edmundo González</strong> 
+            (${pctETotal.toFixed(1)}%) · 
+            <span style="color:#6b7a8f;">${centrosArray.length} centros</span>
+        `;
+
+        function drawDonut(canvas, pctE, pctM) {
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width, h = canvas.height;
+            const cx = w/2, cy = h/2;
+            const radius = Math.min(w, h)/2 - 4;
+            const start = -Math.PI/2;
+
+            ctx.clearRect(0, 0, w, h);
+            // Fondo
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, 2*Math.PI);
+            ctx.fillStyle = '#f0f2f5';
+            ctx.fill();
+
+            // Edmundo (azul)
+            const endE = start + (pctE/100) * 2*Math.PI;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, radius, start, endE);
+            ctx.closePath();
+            ctx.fillStyle = '#1a5276';
+            ctx.fill();
+
+            // Maduro (rojo)
+            const startM = endE;
+            const endM = startM + (pctM/100) * 2*Math.PI;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, radius, startM, endM);
+            ctx.closePath();
+            ctx.fillStyle = '#c0392b';
+            ctx.fill();
+
+            // Agujero
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius * 0.45, 0, 2*Math.PI);
+            ctx.fillStyle = '#fff';
+            ctx.fill();
+
+            // Texto
+            ctx.fillStyle = '#1a1a2e';
+            ctx.font = 'bold 11px Segoe UI, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(pctE.toFixed(0) + '%', cx, cy);
+        }
+
+        centrosArray.forEach(c => {
+            const tr = document.createElement('tr');
+            const canvasId = 'donut-' + c.id;
+
+            tr.innerHTML = `
+                <td><strong>${c.nombre}</strong> <span style="color:#6b7a8f; font-size:11px;">(${c.mesas} m)</span></td>
+                <td>${c.validos}</td>
+                <td>${c.edmundo} (${c.pctE.toFixed(1)}%)</td>
+                <td>${c.maduro} (${c.pctM.toFixed(1)}%)</td>
+                <td class="td-ganador-azul">${c.ganador}</td>
+                <td>${c.margen} votos</td>
+                <td>
+                    <div class="donut-container">
+                        <canvas id="${canvasId}" width="50" height="50"></canvas>
+                        <div class="donut-labels">
+                            <div class="azul">▲ ${c.pctE.toFixed(0)}%</div>
+                            <div class="rojo">▲ ${c.pctM.toFixed(0)}%</div>
+                        </div>
+                    </div>
+                </td>
+                <td><span class="badge-tendencia badge-azul">🔵 Derecha</span></td>
+            `;
+            tableBody.appendChild(tr);
+
+            // Dibujar donut después de insertar el canvas
+            setTimeout(() => {
+                const canvas = document.getElementById(canvasId);
+                if (canvas) drawDonut(canvas, c.pctE, c.pctM);
+            }, 50);
+        });
+
+        // Ajustar tamaño del mapa
+        setTimeout(() => {
+            map.invalidateSize();
+        }, 400);
+
+        console.log('✅ Mapa Electoral de Chacao cargado correctamente.');
+        console.log(`📊 Total votos: ${totalValidos}, Edmundo: ${totalEdmundo} (${pctETotal.toFixed(1)}%), Maduro: ${totalMaduro} (${pctMTotal.toFixed(1)}%)`);
+    });
+</script>
+</body>
+</html>
